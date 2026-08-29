@@ -24,6 +24,12 @@ A Level 1 Stellar dApp built with React, Next.js, and Tailwind CSS. This applica
 
 ## Running Locally
 
+### Prerequisites
+- Node.js (v18 or higher)
+- [Freighter Browser Extension](https://www.freighter.app/) installed and set to the **Testnet** network.
+
+### Setup
+
 1. Install dependencies:
 ```bash
 npm install
