@@ -41,3 +41,14 @@ npm run dev
 ```
 
 3. Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+
+4. Fund your account with Testnet XLM using [Friendbot](https://developers.stellar.org/docs/run-locally/friendbot/use-friendbot).
+
+5. Make a test transaction to send 10 XLM to the vault address: [GDE744B2U5DURG36T6QJ6YF4I4Y2V2V2V2V2V2V2V2V2V2V2V2V2V](https://stellar.expert/explorer/testnet/account/GDE744B2U5DURG36T6QJ6YF4I4Y2V2V2V2V2V2V2V2V2V2V2V2V2)
+
+6. Review the transaction in the wallet and approve it.
+
+7. Verify the transaction result on the application.
+
+8. Verify the transaction on the Stellar Testnet Explorer: [https://stellar.expert/explorer/testnet/tx/](https://stellar.expert/explorer/testnet/tx/)
+
