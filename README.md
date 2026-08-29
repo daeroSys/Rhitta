@@ -20,7 +20,7 @@ A Level 1 Stellar dApp built with React, Next.js, and Tailwind CSS. This applica
 ![Successful Testnet Transaction](./public/screenshots/success.png)
 
 ### 4. Transaction Result is Shown to the User
-![Transaction Result](./public/screenshots/result.png)
+![Transaction Result](./public/screenshots/transaction.png)
 
 ## Running Locally
 
