@@ -1,6 +1,6 @@
 # B2B Solar Vault ☀️
 
-A Level 2 Stellar dApp built with React, Next.js, and Tailwind CSS. This application allows users to connect multiple Stellar wallets (Freighter, Albedo, WalletConnect) via the `@creit.tech/stellar-wallets-kit`, and deposit Testnet XLM into a secure Soroban Smart Contract.
+A Level 3 Stellar dApp built with React, Next.js, and Tailwind CSS. This application allows users to connect multiple Stellar wallets (Freighter, Albedo, WalletConnect) via the `@creit.tech/stellar-wallets-kit`, and deposit Testnet XLM into a secure Soroban Smart Contract.
 
 ## Features
 - **Multi-Wallet Connection:** Seamless integration with `@creit.tech/stellar-wallets-kit` for Freighter, Albedo, and WalletConnect.
@@ -11,8 +11,8 @@ A Level 2 Stellar dApp built with React, Next.js, and Tailwind CSS. This applica
 
 ## Submission Requirements
 
-- **Live Demo Link:** `[YOUR_VERCEL_LINK_HERE]`
-- **Demo Video Link:** `[YOUR_YOUTUBE/LOOM_LINK_HERE]`
+- **Live Demo Link:** `https://rhitta-nine.vercel.app/`
+- **Demo Video Link:** `https://drive.google.com/drive/folders/1uisYy_1e3sPMOEGh7HnCN69TGH19wqsW?usp=sharing`
 - **Deployed Contract Address:** `CCSTL7FB47XSBNLLIBX7DWGE4QGAL3FS5ZI3PXVTXNF6Y74JLMFBHBBD`
 - **Transaction Hash of a Contract Call:** `3c6fc97ee09558e75236d03d0847419872edc4f14f63a5fe61ef4cf43633fda8`
 
@@ -22,7 +22,7 @@ A Level 2 Stellar dApp built with React, Next.js, and Tailwind CSS. This applica
 ![Mobile UI](./public/screenshots/phone.png)
 
 ### 2. CI/CD Pipeline Running
-![CI/CD Pipeline](./public/screenshots/cicd-pipeline.png)
+![CI/CD Pipeline](./public/screenshots/pipeline.png)
 
 ### 3. Test Output (3+ Passing Tests)
 ![Test Output](./public/screenshots/test-output.png)
