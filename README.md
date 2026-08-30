@@ -75,3 +75,19 @@ npm run dev
 
 8. Verify the transaction on the Stellar Testnet Explorer: [https://stellar.expert/explorer/testnet/tx/](https://stellar.expert/explorer/testnet/tx/)
 
+### Testing the Smart Contract (Optional)
+
+If you'd like to run the Rust smart contract tests locally:
+
+1. Ensure you have Rust and the `wasm32v1-none` target installed:
+```bash
+rustup default stable
+rustup target add wasm32v1-none
+```
+
+2. Navigate to the contract directory and run the tests:
+```bash
+cd contracts/hello-world
+cargo test
+```
+
