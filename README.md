@@ -11,11 +11,23 @@ A Level 2 Stellar dApp built with React, Next.js, and Tailwind CSS. This applica
 
 ## Submission Requirements
 
-- **Live demo link:**  (Optional)
+- **Live Demo Link:** `[YOUR_VERCEL_LINK_HERE]`
+- **Demo Video Link:** `[YOUR_YOUTUBE/LOOM_LINK_HERE]`
 - **Deployed Contract Address:** `CCSTL7FB47XSBNLLIBX7DWGE4QGAL3FS5ZI3PXVTXNF6Y74JLMFBHBBD`
 - **Transaction Hash of a Contract Call:** `3c6fc97ee09558e75236d03d0847419872edc4f14f63a5fe61ef4cf43633fda8`
 
-## Screenshots
+## Verification Screenshots
+
+### 1. Mobile Responsive UI
+![Mobile UI](./public/screenshots/phone.png)
+
+### 2. CI/CD Pipeline Running
+![CI/CD Pipeline](./public/screenshots/cicd-pipeline.png)
+
+### 3. Test Output (3+ Passing Tests)
+![Test Output](./public/screenshots/test-output.png)
+
+## App Screenshots
 
 ### 1. Wallet Options Available
 ![Wallet Options](./public/screenshots/wallet-options.png)
