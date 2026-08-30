@@ -1,32 +1,43 @@
 # B2B Solar Vault ☀️
 
-A Level 1 Stellar dApp built with React, Next.js, and Tailwind CSS. This application allows users to connect their Freighter wallet and deposit Testnet XLM into a secure Solar Energy Vault.
+A Level 2 Stellar dApp built with React, Next.js, and Tailwind CSS. This application allows users to connect multiple Stellar wallets (Freighter, Albedo, WalletConnect) via the `@creit.tech/stellar-wallets-kit`, and deposit Testnet XLM into a secure Soroban Smart Contract.
 
 ## Features
-- **Wallet Connection:** Seamless integration with `@stellar/freighter-api` for secure authentication.
-- **Real-time Balances:** Live fetching of native XLM balances from the Stellar Horizon Testnet.
-- **Secure Transactions:** Built-in transaction signing and submission to the network using `@stellar/stellar-sdk`.
+- **Multi-Wallet Connection:** Seamless integration with `@creit.tech/stellar-wallets-kit` for Freighter, Albedo, and WalletConnect.
+- **Smart Contract Invocation:** Calls the `deposit` function on a deployed Soroban smart contract using `@stellar/stellar-sdk` and `SorobanRpc`.
+- **Live Event Streaming:** Real-time polling of contract events to display recent deposits instantly.
+- **Robust Error Handling:** Specific UI feedback for missing wallets, user rejections, and chain transaction failures.
 - **Modern UI:** A stunning dark-mode glassmorphism design.
+
+## Submission Requirements
+
+- **Live demo link:** [Insert Vercel/Netlify URL Here] (Optional)
+- **Deployed Contract Address:** `CCSTL7FB47XSBNLLIBX7DWGE4QGAL3FS5ZI3PXVTXNF6Y74JLMFBHBBD`
+- **Transaction Hash of a Contract Call:** `3c6fc97ee09558e75236d03d0847419872edc4f14f63a5fe61ef4cf43633fda8`
 
 ## Screenshots
 
-### 1. Wallet Connected State
+### 1. Wallet Options Available
+![Wallet Options](./public/screenshots/wallet-options.png)
+
+### 2. Wallet Connected State
 ![Wallet Connected State](./public/screenshots/connected.png)
 
-### 2. Balance Displayed
+### 3. Balance Displayed
 ![Balance Displayed](./public/screenshots/balance.png)
 
-### 3. Successful Testnet Transaction
+### 4. Successful Testnet Transaction
 ![Successful Testnet Transaction](./public/screenshots/success.png)
 
-### 4. Transaction Result is Shown to the User
+### 5. Transaction Result is Shown to the User
 ![Transaction Result](./public/screenshots/transaction.png)
 
 ## Running Locally
 
 ### Prerequisites
 - Node.js (v18 or higher)
-- [Freighter Browser Extension](https://www.freighter.app/) installed and set to the **Testnet** network.
+- [Freighter Browser Extension](https://www.freighter.app/) or Albedo Wallet.
+- Set your wallet to the **Stellar Testnet**.
 
 ### Setup
 
@@ -44,11 +55,11 @@ npm run dev
 
 4. Fund your account with Testnet XLM using [Friendbot](https://developers.stellar.org/docs/run-locally/friendbot/use-friendbot).
 
-5. Make a test transaction to send 10 XLM to the vault address: [GDE744B2U5DURG36T6QJ6YF4I4Y2V2V2V2V2V2V2V2V2V2V2V2V2V](https://stellar.expert/explorer/testnet/account/GDE744B2U5DURG36T6QJ6YF4I4Y2V2V2V2V2V2V2V2V2V2V2V2V2)
+5. Connect your wallet using the "Connect Wallet" button, which will open the multi-wallet modal.
 
-6. Review the transaction in the wallet and approve it.
+6. Make a test transaction to send XLM to the smart contract vault. Review the transaction in your wallet and approve it.
 
-7. Verify the transaction result on the application.
+7. Verify the transaction result on the application and watch the live event stream update!
 
 8. Verify the transaction on the Stellar Testnet Explorer: [https://stellar.expert/explorer/testnet/tx/](https://stellar.expert/explorer/testnet/tx/)
 

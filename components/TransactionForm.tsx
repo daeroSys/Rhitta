@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { Horizon, TransactionBuilder, Networks, Asset, Operation } from "@stellar/stellar-sdk";
-import { signTransaction } from "@stellar/freighter-api";
+import { Horizon, rpc, TransactionBuilder, Networks, Contract, nativeToScVal } from "@stellar/stellar-sdk";
+import { StellarWalletsKit } from "@creit.tech/stellar-wallets-kit";
 import { Send, CheckCircle, XCircle, ExternalLink, Loader2 } from "lucide-react";
 
-const server = new Horizon.Server("https://horizon-testnet.stellar.org");
-// Hardcoded destination vault address (funded on Testnet)
-const DESTINATION = "GD4TXOSK4SOP6U4ZG4IVU6MEGPZBCBIV2SR2JUMAIJGXMF55PXUQWQOU"; 
+const horizonServer = new Horizon.Server("https://horizon-testnet.stellar.org");
+const rpcServer = new rpc.Server("https://soroban-testnet.stellar.org");
+const CONTRACT_ID = "CCSTL7FB47XSBNLLIBX7DWGE4QGAL3FS5ZI3PXVTXNF6Y74JLMFBHBBD"; 
 const NETWORK_PASSPHRASE = Networks.TESTNET;
 
 export default function TransactionForm({ publicKey }: { publicKey: string }) {
@@ -19,84 +19,111 @@ export default function TransactionForm({ publicKey }: { publicKey: string }) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!amount || parseFloat(amount) <= 0) return;
+    if (!publicKey) {
+      setStatus("error");
+      setMessage("Wallet not found. Please connect your wallet first.");
+      return;
+    }
     
     setStatus("loading");
-    setMessage("Building transaction...");
+    setMessage("Preparing smart contract transaction...");
     
     try {
       // 1. Get account to fetch sequence number
-      const account = await server.loadAccount(publicKey);
+      const account = await horizonServer.loadAccount(publicKey);
+      const amountInStroops = Math.floor(parseFloat(amount) * 10_000_000).toString();
+      const contract = new Contract(CONTRACT_ID);
       
-      // 2. Build the transaction
-      const transaction = new TransactionBuilder(account, {
-        fee: "100",
+      // 2. Build the Soroban transaction
+      let transaction = new TransactionBuilder(account, {
+        fee: "100000",
         networkPassphrase: NETWORK_PASSPHRASE,
       })
       .addOperation(
-        Operation.payment({
-          destination: DESTINATION,
-          asset: Asset.native(),
-          amount: amount,
-        })
+        contract.call("deposit", 
+          nativeToScVal(publicKey, { type: "address" }),
+          nativeToScVal(amountInStroops, { type: "i128" })
+        )
       )
       .setTimeout(30)
       .build();
       
-      const xdr = transaction.toXDR();
-      
-      // 3. Request signature from Freighter
-      setMessage("Waiting for wallet signature...");
-      const signResponse = await signTransaction(xdr, { 
-        network: "TESTNET",
-        networkPassphrase: NETWORK_PASSPHRASE 
-      });
-      
-      if ((signResponse as any).error) {
-        throw new Error((signResponse as any).error);
+      // 3. Simulate the transaction
+      setMessage("Simulating contract execution...");
+      const simulatedTx = await rpcServer.simulateTransaction(transaction);
+      if (!rpc.Api.isSimulationSuccess(simulatedTx)) {
+        throw new Error("Transaction simulation failed or insufficient balance for fee.");
       }
       
-      const signedXdrString = (signResponse as any).signedTxXdr || signResponse;
+      // Assemble the final transaction with the required auth and resources from the simulation
+      const preparedTx = rpc.assembleTransaction(transaction, simulatedTx).build();
       
-      // 4. Submit the transaction to Horizon
+      // 4. Request signature from WalletKit
+      setMessage("Waiting for wallet signature...");
+      let signResponse;
+      try {
+        signResponse = await StellarWalletsKit.signTransaction(preparedTx.toXDR(), { networkPassphrase: NETWORK_PASSPHRASE });
+      } catch (err: any) {
+        throw new Error("User rejected transaction");
+      }
+      
+      const signedXdr = typeof signResponse === "string" ? signResponse : (signResponse as any).signedTxXdr;
+      const signedTx = TransactionBuilder.fromXDR(signedXdr, NETWORK_PASSPHRASE);
+      
+      // 5. Submit to Soroban RPC
       setMessage("Submitting to network...");
-      const tx = TransactionBuilder.fromXDR(signedXdrString, NETWORK_PASSPHRASE);
-      const result = await server.submitTransaction(tx);
+      const sendResponse = await rpcServer.sendTransaction(signedTx);
+      
+      if (sendResponse.status === "ERROR") {
+        throw new Error("Transaction failed during network submission.");
+      }
+      
+      // 6. Wait for Soroban network to process the transaction
+      setMessage("Waiting for block confirmation...");
+      let txStatus;
+      let attempts = 0;
+      while (attempts < 20) {
+        txStatus = await rpcServer.getTransaction(sendResponse.hash);
+        if (txStatus.status !== rpc.Api.GetTransactionStatus.NOT_FOUND) {
+          break;
+        }
+        await new Promise(resolve => setTimeout(resolve, 2000));
+        attempts++;
+      }
+      
+      if (!txStatus || txStatus.status === rpc.Api.GetTransactionStatus.FAILED) {
+        throw new Error("Transaction failed on-chain execution.");
+      }
       
       setStatus("success");
-      setTxHash(result.hash);
+      setTxHash(sendResponse.hash);
       setAmount("");
     } catch (error: any) {
-      if (error.response?.status === 404) {
-        setStatus("error");
-        setMessage(`Your connected wallet (${publicKey.slice(0, 5)}...${publicKey.slice(-4)}) is not funded on Testnet. Please fund it using Friendbot.`);
-      } else if (error.response?.data?.extras?.result_codes) {
-        console.error("Horizon Error:", error.response.data);
-        const codes = error.response.data.extras.result_codes;
-        let reason = codes.transaction;
-        if (reason === "tx_failed" && codes.operations) {
-          reason += ` (${codes.operations.join(", ")})`;
-        }
-        setStatus("error");
-        setMessage(`Stellar Network Error: ${reason}.`);
+      console.error("Soroban Error:", error);
+      setStatus("error");
+      const errorMsg = error.message || String(error);
+      
+      // Specific error matching
+      if (errorMsg.toLowerCase().includes("user rejected") || errorMsg.toLowerCase().includes("rejected")) {
+        setMessage("User rejected transaction. Please try again.");
+      } else if (errorMsg.toLowerCase().includes("wallet not found")) {
+        setMessage("Wallet not found. Please connect your wallet first.");
       } else {
-        console.warn("Raw error:", error);
-        setStatus("error");
-        const errorMsg = error.message || (error.response ? JSON.stringify(error.response.data || "{}") : String(error));
-        setMessage(errorMsg === "{}" || errorMsg === "[object Object]" ? "User rejected the transaction or submission failed." : errorMsg);
+        setMessage(`Transaction failed: ${errorMsg}`);
       }
     }
   };
 
   return (
     <div className="w-full mt-8 border-t border-white/10 pt-8">
-      <h3 className="text-xl font-outfit font-medium mb-4">Deposit XLM to Vault</h3>
+      <h3 className="text-xl font-outfit font-medium mb-4">Deposit XLM to Smart Contract Vault</h3>
       
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
         <div className="flex flex-col gap-2">
-          <label className="text-sm text-gray-400">Destination Vault (Hardcoded)</label>
+          <label className="text-sm text-gray-400">Deployed Contract ID</label>
           <input 
             type="text" 
-            value={DESTINATION} 
+            value={CONTRACT_ID} 
             disabled 
             className="bg-white/5 border border-white/10 rounded-lg p-3 text-sm font-mono text-gray-500 w-full"
           />
@@ -128,7 +155,7 @@ export default function TransactionForm({ publicKey }: { publicKey: string }) {
           {status === "loading" ? (
             <><Loader2 className="w-5 h-5 animate-spin" /> {message}</>
           ) : (
-            <><Send className="w-5 h-5" /> Deposit to Vault</>
+            <><Send className="w-5 h-5" /> Deposit to Vault Contract</>
           )}
         </button>
       </form>
@@ -136,8 +163,8 @@ export default function TransactionForm({ publicKey }: { publicKey: string }) {
       {status === "success" && (
         <div className="mt-6 bg-green-500/10 border border-green-500/20 rounded-xl p-4 flex flex-col items-center text-center gap-2 animate-in slide-in-from-bottom-2 fade-in">
           <CheckCircle className="w-8 h-8 text-green-500" />
-          <h4 className="text-green-400 font-medium">Deposit Successful!</h4>
-          <p className="text-sm text-gray-300">Your XLM has been sent to the solar vault.</p>
+          <h4 className="text-green-400 font-medium">Contract Execution Successful!</h4>
+          <p className="text-sm text-gray-300">Your XLM has been deposited into the Soroban smart contract.</p>
           <a 
             href={`https://stellar.expert/explorer/testnet/tx/${txHash}`}
             target="_blank"
@@ -152,7 +179,7 @@ export default function TransactionForm({ publicKey }: { publicKey: string }) {
       {status === "error" && (
         <div className="mt-6 bg-red-500/10 border border-red-500/20 rounded-xl p-4 flex flex-col items-center text-center gap-2 animate-in slide-in-from-bottom-2 fade-in">
           <XCircle className="w-8 h-8 text-red-500" />
-          <h4 className="text-red-400 font-medium">Transaction Failed</h4>
+          <h4 className="text-red-400 font-medium">Error Occurred</h4>
           <p className="text-sm text-gray-300 max-w-sm">{message}</p>
         </div>
       )}

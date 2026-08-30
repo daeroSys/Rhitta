@@ -39,7 +39,7 @@ export default function Header({ publicKey, isConnecting, error, onConnect, onDi
               className="btn-primary flex items-center gap-2"
             >
               <Wallet className="w-5 h-5" />
-              {isConnecting ? "Connecting..." : "Connect Freighter"}
+              {isConnecting ? "Connecting..." : "Connect Wallet"}
             </button>
           )}
         </div>

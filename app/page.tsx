@@ -2,10 +2,11 @@
 
 import Header from "@/components/Header";
 import Dashboard from "@/components/Dashboard";
-import { useFreighter } from "@/hooks/useFreighter";
+import EventStream from "@/components/EventStream";
+import { useStellarWallet } from "@/hooks/useStellarWallet";
 
 export default function Home() {
-  const { publicKey, isConnecting, error, connect, disconnect } = useFreighter();
+  const { publicKey, isConnecting, error, connect, disconnect } = useStellarWallet();
 
   return (
     <div className="min-h-screen flex flex-col relative z-10">
@@ -31,12 +32,13 @@ export default function Home() {
               disabled={isConnecting}
               className="btn-primary text-lg px-8 py-4 shadow-[0_0_20px_var(--solar-glow)]"
             >
-              {isConnecting ? "Connecting to Freighter..." : "Connect to Get Started"}
+              {isConnecting ? "Connecting Wallet..." : "Connect to Get Started"}
             </button>
           </div>
         ) : (
           <>
             <Dashboard publicKey={publicKey} />
+            <EventStream />
           </>
         )}
       </main>
