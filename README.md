@@ -11,7 +11,7 @@ A Level 2 Stellar dApp built with React, Next.js, and Tailwind CSS. This applica
 
 ## Submission Requirements
 
-- **Live demo link:** [Insert Vercel/Netlify URL Here] (Optional)
+- **Live demo link:**  (Optional)
 - **Deployed Contract Address:** `CCSTL7FB47XSBNLLIBX7DWGE4QGAL3FS5ZI3PXVTXNF6Y74JLMFBHBBD`
 - **Transaction Hash of a Contract Call:** `3c6fc97ee09558e75236d03d0847419872edc4f14f63a5fe61ef4cf43633fda8`
 
