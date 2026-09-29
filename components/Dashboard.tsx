@@ -4,30 +4,33 @@ import { useEffect, useState } from "react";
 import { Horizon } from "@stellar/stellar-sdk";
 import { Coins, Loader2 } from "lucide-react";
 import TransactionForm from "./TransactionForm";
+import { useVaultStore } from "@/store/useVaultStore";
 
 const server = new Horizon.Server("https://horizon-testnet.stellar.org");
 
-export default function Dashboard({ publicKey }: { publicKey: string }) {
-  const [balance, setBalance] = useState<string | null>(null);
+export default function Dashboard() {
+  const { address, currentBalance, setCurrentBalance } = useVaultStore();
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
+    if (!address) return;
+
     const fetchBalance = async () => {
       setLoading(true);
       try {
-        const account = await server.loadAccount(publicKey);
+        const account = await server.loadAccount(address);
         const xlmBalance = account.balances.find((b) => b.asset_type === "native");
         if (xlmBalance) {
-          setBalance(xlmBalance.balance);
+          setCurrentBalance(xlmBalance.balance);
         } else {
-          setBalance("0.0000000");
+          setCurrentBalance("0.0000000");
         }
       } catch (error: any) {
         // Suppress 404 Not Found error (unfunded account) to prevent Next.js overlay
         if (error.response?.status !== 404) {
           console.error("Error fetching balance:", error);
         }
-        setBalance("0.0000000"); // Usually means the account is not funded on testnet
+        setCurrentBalance("0.0000000"); // Usually means the account is not funded on testnet
       } finally {
         setLoading(false);
       }
@@ -38,7 +41,7 @@ export default function Dashboard({ publicKey }: { publicKey: string }) {
     // Refresh balance every 10 seconds
     const interval = setInterval(fetchBalance, 10000);
     return () => clearInterval(interval);
-  }, [publicKey]);
+  }, [address, setCurrentBalance]);
 
   return (
     <div className="glass-panel p-8 rounded-2xl w-full max-w-2xl relative overflow-hidden group">
@@ -49,22 +52,22 @@ export default function Dashboard({ publicKey }: { publicKey: string }) {
         <div className="flex items-center gap-4">
           <Coins className="w-8 h-8 text-[var(--solar-primary)]" />
           <div className="text-5xl font-bold font-mono tracking-tight text-white flex items-center h-16">
-            {loading && !balance ? (
+            {loading && currentBalance === "0" ? (
               <Loader2 className="w-8 h-8 animate-spin text-[var(--solar-primary)]" />
             ) : (
-              <span>{balance || "0.0000000"}</span>
+              <span>{currentBalance || "0.0000000"}</span>
             )}
             <span className="text-2xl text-[var(--solar-primary)] ml-3 font-sans">XLM</span>
           </div>
         </div>
         
-        {balance === "0.0000000" && !loading && (
+        {currentBalance === "0.0000000" && !loading && (
           <p className="mt-4 text-sm text-amber-500 bg-amber-500/10 px-4 py-2 rounded-lg border border-amber-500/20">
             It looks like this wallet doesn't have any Testnet XLM yet. You can fund it using the Stellar Friendbot!
           </p>
         )}
         
-        <TransactionForm publicKey={publicKey} />
+        <TransactionForm />
       </div>
     </div>
   );

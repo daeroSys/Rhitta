@@ -7,11 +7,12 @@ import {
 } from "@creit.tech/stellar-wallets-kit";
 import { FreighterModule } from "@creit.tech/stellar-wallets-kit/modules/freighter";
 import { AlbedoModule } from "@creit.tech/stellar-wallets-kit/modules/albedo";
+import { useVaultStore } from "@/store/useVaultStore";
 
 let initialized = false;
 
 export function useStellarWallet() {
-  const [publicKey, setPublicKey] = useState<string | null>(null);
+  const { address: publicKey, setWallet, disconnectWallet } = useVaultStore();
   const [isConnecting, setIsConnecting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -33,18 +34,18 @@ export function useStellarWallet() {
     
     // Check if there's already an active connection
     StellarWalletsKit.getAddress().then(({ address }) => {
-      if (address) setPublicKey(address);
+      if (address) setWallet(address, Networks.TESTNET);
     }).catch(() => {
       // Ignored if not connected
     });
-  }, []);
+  }, [setWallet]);
 
   const connect = async () => {
     setIsConnecting(true);
     setError(null);
     try {
       const { address } = await StellarWalletsKit.authModal();
-      setPublicKey(address);
+      setWallet(address, Networks.TESTNET);
     } catch (e: any) {
       setError(e.message || "Failed to connect to wallet.");
     } finally {
@@ -56,7 +57,7 @@ export function useStellarWallet() {
     try {
       await StellarWalletsKit.disconnect();
     } catch (e) {}
-    setPublicKey(null);
+    disconnectWallet();
   };
 
   return { publicKey, isConnecting, error, connect, disconnect };

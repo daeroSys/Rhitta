@@ -10,7 +10,10 @@ const rpcServer = new rpc.Server("https://soroban-testnet.stellar.org");
 const CONTRACT_ID = "CCSTL7FB47XSBNLLIBX7DWGE4QGAL3FS5ZI3PXVTXNF6Y74JLMFBHBBD"; 
 const NETWORK_PASSPHRASE = Networks.TESTNET;
 
-export default function TransactionForm({ publicKey }: { publicKey: string }) {
+import { useVaultStore } from "@/store/useVaultStore";
+
+export default function TransactionForm() {
+  const { address: publicKey, isSubmitting, setIsSubmitting, transactionError, setTransactionError } = useVaultStore();
   const [amount, setAmount] = useState("");
   const [status, setStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
   const [message, setMessage] = useState("");
@@ -26,6 +29,8 @@ export default function TransactionForm({ publicKey }: { publicKey: string }) {
     }
     
     setStatus("loading");
+    setIsSubmitting(true);
+    setTransactionError(null);
     setMessage("Preparing smart contract transaction...");
     
     try {
@@ -111,6 +116,9 @@ export default function TransactionForm({ publicKey }: { publicKey: string }) {
       } else {
         setMessage(`Transaction failed: ${errorMsg}`);
       }
+      setTransactionError(errorMsg);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
